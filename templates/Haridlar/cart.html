@@ -1,0 +1,534 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+<body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
+
+    {% include "parts/header-mobile.html" %}
+
+    <div class="d-flex flex-column flex-root">
+        <div class="d-flex flex-row flex-column-fluid page">
+            <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper" style="padding-left:0!important;">
+
+                <!-- NAV -->
+                <nav class="site-nav">
+                    <div class="nav-logo">ShopMax</div>
+                    <div class="nav-links">
+                        <a href="{% url 'common:product_list' %}">Mahsulotlar</a>
+                        <a href="{% url 'common:likes' %}">Sevimlilar</a>
+                        <a href="{% url 'common:cart' %}" class="active">Savat</a>
+                    </div>
+                    <div class="nav-right">
+                        <span class="nav-hello">Salom, {{ request.user.first_name|default:"Foydalanuvchi" }}</span>
+                        <a href="{% url 'common:likes' %}" class="nav-icon-btn" title="Sevimlilar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </a>
+                        <a href="{% url 'common:cart' %}" class="nav-icon-btn nav-icon-btn--cart" title="Savat">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                            <span class="nav-badge nav-badge--pulse" id="cartCount">{{ items_count }}</span>
+                        </a>
+                        <div class="nav-avatar">{{ request.user.first_name|default:"M"|slice:":1"|upper }}</div>
+                    </div>
+                </nav>
+
+                <div class="content d-flex flex-column flex-column-fluid" id="kt_content" style="padding:0!important;margin:0!important;">
+
+                    <!-- PAGE HEADER -->
+                    <div class="page-header">
+                        <div class="page-header-inner">
+                            <div>
+                                <h1 class="page-title">Mening Savatim</h1>
+                                <p class="page-sub">{{ items_count }} ta mahsulot savatda</p>
+                            </div>
+                            {% if cart_items %}
+                            <button class="clear-btn" onclick="clearCart()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                                Savatni tozalash
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- MAIN -->
+                    <div class="cart-wrap">
+
+                        {% if cart_items %}
+                        <div class="cart-layout">
+
+                            <!-- LEFT: ITEMS -->
+                            <div class="cart-items-col">
+                                {% for item in cart_items %}
+                                <div class="cart-card" id="cart-item-{{ item.id }}">
+                                    <a href="{% url 'common:product_detail' item.product.id %}" class="cart-img-wrap">
+                                        {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-img">
+                                        {% else %}
+                                        <div class="cart-no-img">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:32px;height:32px;color:#CBD5E1;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        </div>
+                                        {% endif %}
+                                    </a>
+
+                                    <div class="cart-info">
+                                        <a href="{% url 'common:product_detail' item.product.id %}" class="cart-name">{{ item.product.name }}</a>
+                                        {% if item.size %}
+                                        <span class="cart-size">O'lcham: <strong>{{ item.size }}</strong></span>
+                                        {% endif %}
+                                        <div class="cart-price-row">
+                                            {% if item.product.discount_percent > 0 %}
+                                            <span class="cart-price">{{ item.product.discounted_price|intcomma }} so'm</span>
+                                            <span class="cart-old-price">{{ item.product.price|intcomma }}</span>
+                                            <span class="cart-badge">-{{ item.product.discount_percent }}%</span>
+                                            {% else %}
+                                            <span class="cart-price">{{ item.product.price|intcomma }} so'm</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="cart-actions">
+                                        <div class="qty-box">
+                                            <button class="qty-btn" onclick="updateQty({{ item.id }}, -1, this)">−</button>
+                                            <span class="qty-val" id="qty-{{ item.id }}">{{ item.quantity }}</span>
+                                            <button class="qty-btn" onclick="updateQty({{ item.id }}, 1, this)">+</button>
+                                        </div>
+                                        <div class="cart-subtotal" id="sub-{{ item.id }}">{{ item.item_subtotal|intcomma }} so'm</div>
+                                        <button class="remove-btn" onclick="removeItem({{ item.id }}, this)" title="O'chirish">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- RIGHT: SUMMARY -->
+                            <div class="cart-summary">
+                                <div class="summary-card">
+                                    <h3 class="summary-title">Buyurtma xulosasi</h3>
+
+                                    <div class="summary-rows">
+                                        <div class="summary-row">
+                                            <span>Mahsulotlar ({{ items_count }} ta)</span>
+                                            <span id="summaryTotal">{{ total|intcomma }} so'm</span>
+                                        </div>
+                                        <div class="summary-row">
+                                            <span>Yetkazib berish</span>
+                                            <span id="summaryDelivery" class="{% if delivery_fee == 0 %}free-delivery{% endif %}">
+                                                {% if delivery_fee == 0 %}Bepul{% else %}{{ delivery_fee|intcomma }} so'm{% endif %}
+                                            </span>
+                                        </div>
+                                        {% if delivery_fee == 0 and total > 0 %}
+                                        <div class="free-note">✅ 500,000 so'mdan yuqori buyurtmaga bepul yetkazib berish!</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="summary-divider"></div>
+
+                                    <div class="summary-total-row">
+                                        <span>Jami</span>
+                                        <span id="summaryGrand" class="summary-grand">{{ grand_total|intcomma }} so'm</span>
+                                    </div>
+
+                                    <button class="checkout-btn">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                        Buyurtma berish
+                                    </button>
+
+                                    <a href="{% url 'common:product_list' %}" class="continue-btn">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                                        Xaridni davom ettirish
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% else %}
+                        <!-- EMPTY CART -->
+                        <div class="empty-cart">
+                            <div class="empty-cart-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="width:64px;height:64px;color:#C4B5FD;">
+                                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                                </svg>
+                            </div>
+                            <h2 class="empty-cart-title">Savat bo'sh</h2>
+                            <p class="empty-cart-sub">Hali hech narsa qo'shilmagan. Mahsulotlarni ko'rib chiqing!</p>
+                            <a href="{% url 'common:product_list' %}" class="empty-cart-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                Xaridga o'tish
+                            </a>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% include 'parts/footer.html' %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include "parts/user-panel.html" %}
+
+    <!-- Toast -->
+    <div id="toastContainer"></div>
+
+</body>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --pur:   #8B2FC9;
+    --grad:  linear-gradient(135deg, #7B2FBE 0%, #9333EA 55%, #B45FE8 100%);
+    --bg:    #F5F5F7;
+    --bdr:   rgba(0,0,0,.07);
+    --text:  #0F172A;
+    --muted: #64748B;
+    --faint: #94A3B8;
+    --r:     14px;
+    --t:     all .22s cubic-bezier(.4,0,.2,1);
+    --font:  'Plus Jakarta Sans', sans-serif;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* KT reset */
+.aside,.aside-overlay,[data-kt-aside],#kt_header,.header,.header-mobile,
+#kt_header_mobile,.subheader,#kt_subheader { display:none!important; }
+body.header-fixed,body.header-mobile-fixed,body.subheader-enabled,body.subheader-fixed { padding-top:0!important; }
+.wrapper { padding-left:0!important; margin-left:0!important; padding-top:0!important; }
+.page { width:100%!important; }
+#kt_wrapper { padding-top:0!important; }
+#kt_content { padding:0!important; margin:0!important; }
+
+/* NAV */
+.site-nav {
+    background:#fff; border-bottom:1.5px solid var(--bdr);
+    padding:0 32px; height:60px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:200;
+    box-shadow:0 1px 12px rgba(0,0,0,.05);
+}
+.nav-logo { font-weight:900; font-size:1.2rem; color:var(--pur); }
+.nav-links { display:flex; gap:28px; }
+.nav-links a { font-weight:700; font-size:.9rem; color:var(--text); text-decoration:none; padding-bottom:3px; transition:var(--t); }
+.nav-links a:hover, .nav-links a.active { color:var(--pur); border-bottom:2.5px solid var(--pur); }
+.nav-right { display:flex; align-items:center; gap:10px; }
+.nav-hello { font-weight:600; font-size:.88rem; color:var(--muted); margin-right:4px; }
+.nav-icon-btn {
+    position:relative; width:38px; height:38px; background:#F8F5FF;
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    text-decoration:none; color:var(--pur); transition:var(--t);
+}
+.nav-icon-btn svg { width:18px; height:18px; }
+.nav-icon-btn:hover { background:var(--pur); color:#fff; }
+.nav-icon-btn--cart { background:#FFF5E0; color:#D97706; }
+.nav-icon-btn--cart:hover { background:#D97706; color:#fff; }
+.nav-badge {
+    position:absolute; top:-6px; right:-6px;
+    background:#ef4444; color:#fff; font-size:10px; font-weight:800;
+    padding:2px 5px; border-radius:10px; min-width:18px; text-align:center;
+}
+.nav-badge--pulse { animation:bPulse 2s infinite; }
+@keyframes bPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+.nav-avatar {
+    width:36px; height:36px;
+    background:linear-gradient(135deg,#06B6D4,#0EA5E9);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:800; font-size:.88rem;
+}
+
+/* PAGE HEADER */
+.page-header {
+    background:#fff; border-bottom:1px solid var(--bdr);
+    padding:20px 32px;
+}
+.page-header-inner {
+    max-width:1300px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+}
+.page-title { font-size:1.4rem; font-weight:900; }
+.page-sub { font-size:.85rem; color:var(--muted); margin-top:2px; }
+.clear-btn {
+    display:flex; align-items:center; gap:6px;
+    background:#FFF1F2; color:#E11D48; border:1.5px solid #FECDD3;
+    padding:8px 16px; border-radius:10px; font-weight:700; font-size:.82rem;
+    cursor:pointer; font-family:var(--font); transition:var(--t);
+}
+.clear-btn:hover { background:#FFE4E6; border-color:#FDA4AF; }
+
+/* CART WRAP */
+.cart-wrap { max-width:1300px; margin:0 auto; padding:28px 24px 80px; }
+
+/* LAYOUT */
+.cart-layout {
+    display:grid;
+    grid-template-columns:1fr 360px;
+    gap:24px;
+    align-items:start;
+}
+@media(max-width:960px){ .cart-layout{ grid-template-columns:1fr; } }
+
+/* CART CARD */
+.cart-card {
+    background:#fff; border:1px solid #EAEEF2; border-radius:var(--r);
+    padding:16px; display:flex; gap:16px; align-items:center;
+    margin-bottom:12px; transition:var(--t);
+}
+.cart-card:hover { box-shadow:0 4px 20px rgba(0,0,0,.08); border-color:rgba(139,47,201,.15); }
+
+.cart-img-wrap {
+    width:90px; height:90px; flex-shrink:0;
+    border-radius:10px; overflow:hidden; background:#F8F8FB;
+    display:block; text-decoration:none;
+}
+.cart-img { width:100%; height:100%; object-fit:cover; }
+.cart-no-img {
+    width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#F8F5FF,#EDE9FE);
+}
+
+.cart-info { flex:1; display:flex; flex-direction:column; gap:5px; }
+.cart-name {
+    font-weight:700; font-size:.9rem; color:var(--text);
+    text-decoration:none; line-height:1.4;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.cart-name:hover { color:var(--pur); }
+.cart-size { font-size:.78rem; color:var(--muted); }
+.cart-price-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.cart-price { font-size:.95rem; font-weight:900; color:var(--pur); }
+.cart-old-price { font-size:.78rem; color:var(--faint); text-decoration:line-through; }
+.cart-badge {
+    background:#FEF3C7; color:#92400E;
+    font-size:.7rem; font-weight:800; padding:2px 7px; border-radius:4px;
+}
+
+.cart-actions { display:flex; flex-direction:column; align-items:flex-end; gap:10px; flex-shrink:0; }
+.qty-box {
+    display:flex; align-items:center; gap:0;
+    border:1.5px solid #E2E8F0; border-radius:10px; overflow:hidden;
+}
+.qty-btn {
+    width:32px; height:32px; border:none; background:#F8F9FA;
+    font-size:1.1rem; font-weight:700; cursor:pointer; color:var(--text);
+    transition:var(--t); display:flex; align-items:center; justify-content:center;
+}
+.qty-btn:hover { background:var(--pur); color:#fff; }
+.qty-val {
+    min-width:36px; text-align:center;
+    font-weight:800; font-size:.88rem; padding:0 4px;
+}
+.cart-subtotal { font-size:.85rem; font-weight:800; color:var(--text); white-space:nowrap; }
+.remove-btn {
+    width:30px; height:30px; border:none; background:#FFF1F2;
+    border-radius:8px; cursor:pointer; color:#E11D48;
+    display:flex; align-items:center; justify-content:center; transition:var(--t);
+}
+.remove-btn:hover { background:#FFE4E6; }
+
+/* SUMMARY */
+.summary-card {
+    background:#fff; border:1px solid #EAEEF2; border-radius:var(--r);
+    padding:24px; position:sticky; top:80px;
+}
+.summary-title { font-size:1rem; font-weight:900; margin-bottom:18px; }
+.summary-rows { display:flex; flex-direction:column; gap:12px; }
+.summary-row {
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:.88rem; color:var(--muted); font-weight:500;
+}
+.summary-row span:last-child { font-weight:700; color:var(--text); }
+.free-delivery { color:#10B981 !important; font-weight:800 !important; }
+.free-note {
+    background:#F0FDF4; border:1px solid #BBF7D0;
+    color:#166534; font-size:.75rem; font-weight:700;
+    padding:8px 12px; border-radius:8px; margin-top:4px;
+}
+.summary-divider { height:1px; background:#F1F5F9; margin:16px 0; }
+.summary-total-row {
+    display:flex; justify-content:space-between; align-items:center;
+    font-weight:800; font-size:1rem; margin-bottom:20px;
+}
+.summary-grand { font-size:1.15rem; color:var(--pur); font-weight:900; }
+
+.checkout-btn {
+    width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--grad); color:#fff; border:none;
+    padding:14px; border-radius:12px; font-weight:800; font-size:.92rem;
+    cursor:pointer; font-family:var(--font); transition:var(--t);
+    box-shadow:0 4px 18px rgba(139,47,201,.3); margin-bottom:10px;
+}
+.checkout-btn:hover { opacity:.9; transform:translateY(-1px); box-shadow:0 8px 24px rgba(139,47,201,.38); }
+
+.continue-btn {
+    width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+    background:#F8F5FF; color:var(--pur); border:1.5px solid rgba(139,47,201,.2);
+    padding:11px; border-radius:12px; font-weight:700; font-size:.85rem;
+    text-decoration:none; transition:var(--t);
+}
+.continue-btn:hover { background:rgba(139,47,201,.1); color:var(--pur); text-decoration:none; }
+
+/* EMPTY CART */
+.empty-cart {
+    text-align:center; padding:100px 20px;
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+}
+.empty-cart-icon {
+    width:110px; height:110px; background:#F3F0FF;
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+}
+.empty-cart-title { font-size:1.5rem; font-weight:900; }
+.empty-cart-sub { font-size:.9rem; color:var(--muted); max-width:320px; }
+.empty-cart-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--grad); color:#fff; padding:13px 32px; border-radius:50px;
+    font-weight:700; font-size:.9rem; text-decoration:none; transition:var(--t);
+    box-shadow:0 6px 20px rgba(139,47,201,.3); margin-top:4px;
+}
+.empty-cart-btn:hover { transform:translateY(-2px); color:#fff; text-decoration:none; }
+
+/* TOAST */
+.toast-box {
+    position:fixed; top:20px; right:20px; z-index:99999;
+    min-width:250px; padding:12px 16px; border-radius:12px;
+    display:flex; align-items:center; gap:10px;
+    font-weight:700; font-size:.85rem; font-family:var(--font);
+    box-shadow:0 10px 34px rgba(0,0,0,.2);
+    animation:tIn .3s cubic-bezier(.4,0,.2,1); color:#fff;
+}
+@keyframes tIn  { from{transform:translateX(280px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes tOut { from{opacity:1} to{transform:translateX(280px);opacity:0} }
+
+@media(max-width:768px){
+    .site-nav { padding:0 16px; }
+    .nav-hello { display:none; }
+    .page-header { padding:16px; }
+    .cart-wrap { padding:16px 12px 60px; }
+    .cart-card { flex-wrap:wrap; }
+    .cart-actions { flex-direction:row; flex-wrap:wrap; align-items:center; width:100%; justify-content:space-between; }
+}
+</style>
+
+<script>
+function getCookie(n){
+    let v=null;
+    if(document.cookie) document.cookie.split(';').forEach(c=>{
+        c=c.trim();
+        if(c.startsWith(n+'=')) v=decodeURIComponent(c.slice(n.length+1));
+    });
+    return v;
+}
+const CSRF = getCookie('csrftoken');
+
+function toast(msg, type='success'){
+    const colors = {
+        success:'linear-gradient(135deg,#7B2FBE,#9333EA)',
+        danger: 'linear-gradient(135deg,#EC4899,#F472B6)',
+        info:   'linear-gradient(135deg,#3B82F6,#06B6D4)',
+    };
+    const n = document.createElement('div');
+    n.className = 'toast-box';
+    n.style.background = colors[type] || colors.success;
+    n.innerHTML = `<span style="flex:1">${msg}</span><button onclick="this.parentElement.remove()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:13px;">×</button>`;
+    document.body.appendChild(n);
+    setTimeout(()=>{ n.style.animation='tOut .3s ease'; setTimeout(()=>n.remove(),300); }, 3000);
+}
+
+function updateQty(itemId, delta, btn){
+    const qtyEl = document.getElementById('qty-' + itemId);
+    const currentQty = parseInt(qtyEl.textContent);
+    const newQty = currentQty + delta;
+
+    if(newQty < 1){
+        removeItem(itemId, btn);
+        return;
+    }
+
+    fetch(`/update-cart/${itemId}/`, {
+        method:'POST',
+        headers:{'X-CSRFToken':CSRF, 'Content-Type':'application/json'},
+        body:JSON.stringify({quantity: newQty})
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        if(data.status === 'success'){
+            qtyEl.textContent = newQty;
+            const subEl = document.getElementById('sub-' + itemId);
+            if(subEl) subEl.textContent = numberFormat(data.subtotal) + ' so\'m';
+            updateSummary(data);
+        } else {
+            toast(data.message || 'Xatolik', 'danger');
+        }
+    })
+    .catch(()=>toast('Xatolik yuz berdi','danger'));
+}
+
+function removeItem(itemId, btn){
+    const card = document.getElementById('cart-item-' + itemId);
+    if(card){ card.style.opacity='0.4'; card.style.pointerEvents='none'; }
+
+    fetch(`/remove-from-cart/${itemId}/`, {
+        method:'POST',
+        headers:{'X-CSRFToken':CSRF}
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        if(data.status === 'success'){
+            if(card){
+                card.style.transition='all .3s ease';
+                card.style.transform='translateX(40px)';
+                card.style.opacity='0';
+                setTimeout(()=>{
+                    card.remove();
+                    if(data.cart_count === 0) location.reload();
+                }, 300);
+            }
+            updateSummary(data);
+            const badge = document.getElementById('cartCount');
+            if(badge && data.cart_count != null) badge.textContent = data.cart_count;
+            toast('Mahsulot savatdan olib tashlandi', 'info');
+        }
+    })
+    .catch(()=>{ if(card){ card.style.opacity='1'; card.style.pointerEvents='auto'; } toast('Xatolik','danger'); });
+}
+
+function clearCart(){
+    if(!confirm('Savatni to\'liq tozalashni xohlaysizmi?')) return;
+    fetch('/clear-cart/', {
+        method:'POST',
+        headers:{'X-CSRFToken':CSRF}
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        if(data.status === 'success') location.reload();
+    })
+    .catch(()=>toast('Xatolik','danger'));
+}
+
+function updateSummary(data){
+    const total = document.getElementById('summaryTotal');
+    const delivery = document.getElementById('summaryDelivery');
+    const grand = document.getElementById('summaryGrand');
+    if(total && data.total != null) total.textContent = numberFormat(data.total) + ' so\'m';
+    if(delivery && data.delivery_fee != null){
+        if(data.delivery_fee === 0){
+            delivery.textContent = 'Bepul';
+            delivery.className = 'free-delivery';
+        } else {
+            delivery.textContent = numberFormat(data.delivery_fee) + ' so\'m';
+            delivery.className = '';
+        }
+    }
+    if(grand && data.grand_total != null) grand.textContent = numberFormat(data.grand_total) + ' so\'m';
+}
+
+function numberFormat(n){
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+</script>
+
+{% endblock %}

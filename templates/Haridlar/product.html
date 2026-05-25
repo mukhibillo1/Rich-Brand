@@ -1,0 +1,563 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+{% load humanize %}
+
+<body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
+    {% include "parts/header-mobile.html" %}
+    
+    <div class="d-flex flex-column flex-root">
+        <div class="d-flex flex-row flex-column-fluid page">
+            <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+                {% include "parts/wrapper.html" %}
+                
+                <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+                    <div class="d-flex flex-column-fluid">
+                        <div class="container-centered">
+
+                            <!-- Page Header -->
+                            <div class="page-header-modern mb-6">
+                                <div class="header-shape-left"></div>
+                                <div class="header-shape-right"></div>
+                                <div class="header-inner">
+                                    <div class="text-center mb-3">
+                                        <span class="badge-top">
+                                            <i class="flaticon2-shopping-bag mr-2"></i>
+                                            Mahsulotlar katalogi
+                                        </span>
+                                    </div>
+                                    <h1 class="header-gradient-text text-center mb-3">{{ category_title }}</h1>
+                                    <div class="text-center mb-4">
+                                        <div class="text-muted-modern">
+                                            <span class="product-count-badge">
+                                                <i class="flaticon2-layers mr-2"></i>
+                                                {{ products|length }} ta mahsulot
+                                            </span>
+                                            <span class="divider-dot">•</span>
+                                            <span>Yuqori sifatli mahsulotlar</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <a href="{% url 'common:home' %}" class="btn-modern-primary">
+                                            <i class="flaticon2-back mr-2"></i>Bosh sahifa
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Category Filter -->
+                            <div class="filter-section-modern mb-6">
+                                <div class="filter-wrapper-modern">
+                                    <div class="filter-header-modern mb-4 text-center">
+                                        <div class="filter-icon-badge mx-auto mb-2">
+                                            <i class="flaticon2-layers-1"></i>
+                                        </div>
+                                        <h5 class="font-weight-boldest text-dark mb-1">Kategoriyalar</h5>
+                                        <p class="text-muted mb-0 font-size-sm">Mahsulotlarni tanlang</p>
+                                    </div>
+                                    <div class="category-tabs-modern">
+                                        <a href="{% url 'common:product_list' %}" class="tab-modern {% if not active_category %}active{% endif %}">
+                                            <div class="tab-icon-modern"><i class="flaticon2-menu"></i></div>
+                                            <div class="tab-content-modern">
+                                                <span class="tab-text-modern">Hammasi</span>
+                                                <span class="tab-subtitle">Barcha mahsulotlar</span>
+                                            </div>
+                                            <div class="tab-count-modern">{{ products|length }}</div>
+                                            <div class="tab-glow"></div>
+                                        </a>
+                                        <a href="{% url 'common:product_list' %}?category=erkaklar" class="tab-modern {% if active_category == 'erkaklar' %}active{% endif %}">
+                                            <div class="tab-icon-modern"><i class="flaticon-users"></i></div>
+                                            <div class="tab-content-modern">
+                                                <span class="tab-text-modern">Erkaklar</span>
+                                                <span class="tab-subtitle">Erkaklar uchun</span>
+                                            </div>
+                                            <div class="tab-glow"></div>
+                                        </a>
+                                        <a href="{% url 'common:product_list' %}?category=ayollar" class="tab-modern {% if active_category == 'ayollar' %}active{% endif %}">
+                                            <div class="tab-icon-modern"><i class="flaticon-user"></i></div>
+                                            <div class="tab-content-modern">
+                                                <span class="tab-text-modern">Ayollar</span>
+                                                <span class="tab-subtitle">Ayollar uchun</span>
+                                            </div>
+                                            <div class="tab-glow"></div>
+                                        </a>
+                                        <a href="{% url 'common:product_list' %}?category=bolalar" class="tab-modern {% if active_category == 'bolalar' %}active{% endif %}">
+                                            <div class="tab-icon-modern"><i class="flaticon-star"></i></div>
+                                            <div class="tab-content-modern">
+                                                <span class="tab-text-modern">Bolalar</span>
+                                                <span class="tab-subtitle">Bolalar uchun</span>
+                                            </div>
+                                            <div class="tab-glow"></div>
+                                        </a>
+                                        <a href="{% url 'common:product_list' %}?category=aksessuarlar" class="tab-modern {% if active_category == 'aksessuarlar' %}active{% endif %}">
+                                            <div class="tab-icon-modern"><i class="flaticon-gift"></i></div>
+                                            <div class="tab-content-modern">
+                                                <span class="tab-text-modern">Aksessuarlar</span>
+                                                <span class="tab-subtitle">Qo'shimcha buyumlar</span>
+                                            </div>
+                                            <div class="tab-glow"></div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Products Grid — 5 ustun -->
+                            {% if products %}
+                            <div class="products-grid-modern">
+                                {% for product in products %}
+                                <div class="product-col-modern">
+                                    <div class="product-card-premium" data-product-id="{{ product.id }}">
+                                        <div class="product-image-wrapper-modern">
+                                            <div class="badges-container-modern">
+                                                {% if product.discount_percent > 0 %}
+                                                <span class="badge-pill badge-discount-modern"><i class="flaticon2-gift"></i> -{{ product.discount_percent }}%</span>
+                                                {% endif %}
+                                                {% if product.is_new %}
+                                                <span class="badge-pill badge-new-modern"><i class="flaticon2-bell-2"></i> Yangi</span>
+                                                {% endif %}
+                                            </div>
+                                            <button class="like-btn-modern {% if product.id in liked_product_ids %}liked{% endif %}" data-product-id="{{ product.id }}">
+                                                <i class="flaticon-like"></i>
+                                                <span class="like-ripple"></span>
+                                            </button>
+                                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image-modern">
+                                            <div class="image-overlay-modern"></div>
+                                            <div class="quick-actions-overlay-modern">
+                                                <button class="btn-quick-action quick-view-btn-modern">
+                                                    <i class="flaticon-eye"></i> Tezkor ko'rish
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="product-info-modern">
+                                            <div class="category-badge-modern">
+                                                <i class="flaticon2-tag"></i>{{ product.category.name|default:"Kategoriya" }}
+                                            </div>
+                                            <h6 class="product-name-modern">{{ product.name }}</h6>
+                                            <div class="rating-wrapper-modern">
+                                                <div class="stars-modern">
+                                                    <i class="flaticon-star"></i><i class="flaticon-star"></i>
+                                                    <i class="flaticon-star"></i><i class="flaticon-star"></i>
+                                                    <i class="flaticon-star empty"></i>
+                                                </div>
+                                                <span class="rating-text-modern">(4.0)</span>
+                                            </div>
+                                            <div class="price-section-modern">
+                                                {% if product.discount_percent > 0 %}
+                                                <div class="price-row-modern">
+                                                    <span class="old-price-modern">{{ product.price|intcomma }}</span>
+                                                    <span class="discount-badge-inline">-{{ product.discount_percent }}%</span>
+                                                </div>
+                                                <div class="current-price-modern">{{ product.discounted_price|intcomma }} <span class="currency">so'm</span></div>
+                                                <div class="savings-badge-modern"><i class="flaticon2-check-mark"></i>{{ product.price|add:"-"|add:product.discounted_price|intcomma }} so'm tejaysiz</div>
+                                                {% else %}
+                                                <div class="current-price-modern">{{ product.price|intcomma }} <span class="currency">so'm</span></div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="stock-badge-wrapper-modern">
+                                                {% if product.stock > 10 %}
+                                                <span class="stock-badge-modern stock-available"><i class="flaticon2-check-mark"></i> Omborda mavjud</span>
+                                                {% elif product.stock > 0 %}
+                                                <span class="stock-badge-modern stock-low"><i class="flaticon2-information"></i> Kam qoldi ({{ product.stock }})</span>
+                                                {% else %}
+                                                <span class="stock-badge-modern stock-out"><i class="flaticon2-cross"></i> Tugagan</span>
+                                                {% endif %}
+                                            </div>
+                                            <button class="btn-add-cart-modern" onclick="event.stopPropagation();" {% if product.stock == 0 %}disabled{% endif %}>
+                                                <span class="btn-content">
+                                                    <i class="flaticon2-shopping-cart-1"></i>
+                                                    {% if product.stock == 0 %}Tugagan{% else %}Savatga qo'shish{% endif %}
+                                                </span>
+                                                <span class="btn-shine"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="empty-state-modern">
+                                <div class="empty-state-content-modern">
+                                    <div class="empty-icon-modern">
+                                        <div class="icon-circle-modern"><i class="flaticon2-shopping-cart"></i></div>
+                                        <div class="icon-decoration"></div>
+                                    </div>
+                                    <h2 class="empty-title-modern">Mahsulotlar topilmadi</h2>
+                                    <p class="empty-text-modern">Bu kategoriyada hozircha mahsulotlar mavjud emas.</p>
+                                    <a href="{% url 'common:home' %}" class="btn-modern-primary mt-6"><i class="flaticon2-back mr-2"></i>Bosh sahifaga qaytish</a>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+                {% include 'parts/footer.html' %}
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT MODAL -->
+    <div id="productModal" class="modal-premium">
+        <div class="modal-overlay-premium" id="modalOverlay"></div>
+        <div class="modal-container-premium">
+            <div class="modal-header-premium">
+                <div>
+                    <h3 id="modalProductName" class="modal-title-premium">Mahsulot nomi</h3>
+                    <span id="modalProductCategoryBadge" class="category-badge-modal"></span>
+                </div>
+                <button class="modal-close-premium" id="closeModal"><i class="flaticon2-cross"></i></button>
+            </div>
+            <div class="modal-body-premium">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="modal-image-container-premium">
+                            <img id="modalProductImage" src="" alt="Product" class="modal-image-premium">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="modal-price-wrapper mb-5">
+                            <h2 class="modal-price-premium" id="modalProductPrice">0 so'm</h2>
+                            <div id="modalSavingsInfo"></div>
+                        </div>
+                        <div class="modal-meta-section mb-5">
+                            <div class="meta-row-modern">
+                                <span class="meta-label-modern"><i class="flaticon-tag"></i> Brend:</span>
+                                <span id="modalProductBrand" class="meta-value-modern"></span>
+                            </div>
+                            <div class="meta-row-modern">
+                                <span class="meta-label-modern"><i class="flaticon2-layers"></i> Omborda:</span>
+                                <span id="modalProductStock" class="meta-value-modern"></span>
+                            </div>
+                        </div>
+                        <div class="modal-section-modern mb-5">
+                            <h5 class="modal-section-title"><i class="flaticon2-information"></i> Tavsif</h5>
+                            <p id="modalProductDesc" class="modal-section-text"></p>
+                        </div>
+                        <div id="modalDetailedDesc" class="mb-4"></div>
+                        <div id="modalSpecifications" class="mb-4"></div>
+                        <div class="modal-section-modern mb-5">
+                            <h5 class="modal-section-title"><i class="flaticon2-rectangle"></i> Razmer</h5>
+                            <div id="modalSizesContainer" class="sizes-grid-modern"></div>
+                        </div>
+                        <div class="modal-actions-modern">
+                            <button class="btn-modal-cart-modern"><i class="flaticon2-shopping-cart-1"></i> Savatga qo'shish</button>
+                            <button class="btn-modal-wishlist-modern"><i class="flaticon-like"></i> Sevimlilar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include "parts/user-panel.html" %}
+
+    <div id="kt_scrolltop" class="scrolltop">
+        <span class="svg-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24">
+                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                    <polygon points="0 0 24 0 24 24 0 24"/>
+                    <rect fill="#000000" opacity="0.3" x="11" y="10" width="2" height="10" rx="1"/>
+                    <path d="M6.70710678,12.7071068 C6.31658249,13.0976311 5.68341751,13.0976311 5.29289322,12.7071068 C4.90236893,12.3165825 4.90236893,11.6834175 5.29289322,11.2928932 L11.2928932,5.29289322 C11.6714722,4.91431428 12.2810586,4.90106866 12.6757246,5.26284586 L18.6757246,10.7628459 C19.0828436,11.1360383 19.1103465,11.7686056 18.7371541,12.1757246 C18.3639617,12.5828436 17.7313944,12.6103465 17.3242754,12.2371541 L12.0300757,7.38413782 L6.70710678,12.7071068 Z" fill="#000000" fill-rule="nonzero"/>
+                </g>
+            </svg>
+        </span>
+    </div>
+</body>
+
+<style>
+/* ====== LAYOUT FIX ====== */
+#kt_wrapper { padding-left: 0 !important; margin-left: 0 !important; width: 100% !important; }
+#kt_content { padding: 20px 0 !important; }
+#kt_header {
+    left: 0 !important; right: 0 !important; width: 100% !important;
+    background: rgba(255,255,255,0.96) !important;
+    backdrop-filter: blur(24px) !important; -webkit-backdrop-filter: blur(24px) !important;
+    box-shadow: 0 2px 24px rgba(102,126,234,0.13) !important;
+    border-bottom: 1.5px solid rgba(102,126,234,0.11) !important; z-index: 1000 !important;
+}
+#kt_subheader { left: 0 !important; width: 100% !important; }
+
+/* ====== VARIABLES ====== */
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --primary-color: #667eea; --secondary-color: #764ba2;
+    --success-gradient: linear-gradient(135deg, #1BC5BD 0%, #0BB7AF 100%);
+    --danger-gradient: linear-gradient(135deg, #F64E60 0%, #E63950 100%);
+    --dark-color: #181C32; --light-bg: #F8F9FC; --border-color: #E4E6EF; --text-muted: #7E8299;
+    --shadow-sm: 0 2px 10px rgba(0,0,0,0.06); --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.12); --shadow-xl: 0 20px 60px rgba(0,0,0,0.15);
+    --transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px;
+}
+
+/* ====== CONTAINER ====== */
+.container-centered { max-width: 1600px; margin: 0 auto; padding: 0 30px; width: 100%; }
+
+/* ====== PAGE HEADER — kichik ====== */
+.page-header-modern {
+    background: linear-gradient(135deg, rgba(102,126,234,0.08) 0%, rgba(118,75,162,0.08) 100%);
+    padding: 36px 40px 28px; border-radius: var(--radius-lg); position: relative;
+    overflow: hidden; border: 1px solid rgba(102,126,234,0.12); text-align: center;
+}
+.header-inner { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+.header-shape-left,.header-shape-right { position: absolute; width: 350px; height: 350px; border-radius: 50%; filter: blur(80px); opacity: 0.4; }
+.header-shape-left { background: radial-gradient(circle,rgba(102,126,234,0.4),transparent); top: -180px; left: -80px; }
+.header-shape-right { background: radial-gradient(circle,rgba(118,75,162,0.4),transparent); bottom: -180px; right: -80px; }
+
+.badge-top {
+    display: inline-flex; align-items: center; padding: 7px 18px;
+    background: rgba(255,255,255,0.95); border-radius: 50px;
+    font-size: 0.82rem; font-weight: 700; color: var(--primary-color);
+    box-shadow: 0 4px 14px rgba(102,126,234,0.16);
+}
+.header-gradient-text {
+    background: var(--primary-gradient); -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent; background-clip: text;
+    font-size: 2.2rem; font-weight: 800; line-height: 1.3; margin: 0;
+}
+.text-muted-modern { color: var(--text-muted); display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+.product-count-badge { display: inline-flex; align-items: center; padding: 6px 14px; background: white; border-radius: 50px; font-weight: 600; font-size: 0.88rem; box-shadow: var(--shadow-sm); }
+.divider-dot { color: var(--border-color); }
+.btn-modern-primary {
+    display: inline-flex; align-items: center; background: var(--primary-gradient);
+    border: none; border-radius: 50px; padding: 10px 24px; color: white;
+    font-weight: 700; font-size: 0.88rem; box-shadow: 0 5px 18px rgba(102,126,234,0.28);
+    transition: var(--transition); text-decoration: none; cursor: pointer;
+}
+.btn-modern-primary:hover { transform: translateY(-3px); box-shadow: 0 9px 26px rgba(102,126,234,0.38); color: white; text-decoration: none; }
+
+/* ====== FILTER — kichik ====== */
+.filter-section-modern { animation: fadeInDown 0.5s ease; }
+.filter-wrapper-modern { background: white; padding: 22px 26px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
+.filter-header-modern { border-bottom: 2px solid var(--light-bg); padding-bottom: 14px; }
+.filter-icon-badge { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--primary-gradient); border-radius: var(--radius-sm); box-shadow: 0 5px 16px rgba(102,126,234,0.28); }
+.filter-icon-badge i { font-size: 20px; color: white; }
+
+/* 5 ta tab */
+.category-tabs-modern { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+
+.tab-modern {
+    display: flex; align-items: center; gap: 12px; padding: 14px 12px;
+    background: var(--light-bg); border-radius: var(--radius-md);
+    border: 2px solid transparent; text-decoration: none;
+    transition: var(--transition); position: relative; overflow: hidden;
+}
+.tab-glow { position: absolute; top:0; left:0; width:100%; height:100%; background: var(--primary-gradient); opacity: 0; transition: opacity 0.3s; }
+.tab-modern:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--primary-color); text-decoration: none; }
+.tab-modern:hover .tab-glow { opacity: 0.07; }
+.tab-modern.active { background: var(--primary-gradient); border-color: transparent; box-shadow: 0 8px 24px rgba(102,126,234,0.38); }
+
+.tab-icon-modern { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: white; border-radius: var(--radius-sm); box-shadow: 0 3px 10px rgba(0,0,0,0.07); transition: var(--transition); position: relative; z-index: 2; }
+.tab-modern.active .tab-icon-modern { background: rgba(255,255,255,0.2); box-shadow: none; }
+.tab-icon-modern i { font-size: 19px; color: var(--primary-color); }
+.tab-modern.active .tab-icon-modern i { color: white; }
+
+.tab-content-modern { display: flex; flex-direction: column; gap: 2px; flex: 1; position: relative; z-index: 2; overflow: hidden; }
+.tab-text-modern { font-size: 0.9rem; font-weight: 700; color: var(--dark-color); transition: var(--transition); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-modern.active .tab-text-modern { color: white; }
+.tab-subtitle { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; transition: var(--transition); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-modern.active .tab-subtitle { color: rgba(255,255,255,0.8); }
+
+.tab-count-modern { position: relative; z-index: 2; width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: white; border-radius: 50%; font-weight: 700; color: var(--primary-color); font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); transition: var(--transition); }
+.tab-modern.active .tab-count-modern { background: rgba(255,255,255,0.2); color: white; box-shadow: none; }
+
+/* ====== PRODUCTS GRID — 5 USTUN ====== */
+.products-grid-modern { display: grid; grid-template-columns: repeat(5,1fr); gap: 16px; width: 100%; animation: fadeIn 0.7s ease; }
+.product-col-modern { animation: fadeInUp 0.5s ease both; }
+.product-col-modern:nth-child(1){animation-delay:.04s}
+.product-col-modern:nth-child(2){animation-delay:.08s}
+.product-col-modern:nth-child(3){animation-delay:.12s}
+.product-col-modern:nth-child(4){animation-delay:.16s}
+.product-col-modern:nth-child(5){animation-delay:.20s}
+.product-col-modern:nth-child(6){animation-delay:.24s}
+.product-col-modern:nth-child(7){animation-delay:.28s}
+
+/* ====== PRODUCT CARD — kichik ====== */
+.product-card-premium {
+    background: white; border-radius: var(--radius-lg); overflow: hidden;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);
+    transition: var(--transition); cursor: pointer; height: 100%; display: flex; flex-direction: column;
+}
+.product-card-premium:hover { transform: translateY(-7px); box-shadow: var(--shadow-xl); border-color: transparent; }
+
+.product-image-wrapper-modern { position: relative; overflow: hidden; background: var(--light-bg); height: 200px; flex-shrink: 0; }
+.product-image-modern { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); }
+.product-card-premium:hover .product-image-modern { transform: scale(1.1); }
+.image-overlay-modern { position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(to bottom,transparent 0%,rgba(0,0,0,0.26) 100%); opacity:0; transition: var(--transition); }
+.product-card-premium:hover .image-overlay-modern { opacity: 1; }
+
+.badges-container-modern { position: absolute; top: 10px; left: 10px; z-index: 3; display: flex; flex-direction: column; gap: 5px; }
+.badge-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 18px; font-size: 0.72rem; font-weight: 700; }
+.badge-discount-modern { background: var(--danger-gradient); color: white; }
+.badge-new-modern { background: var(--success-gradient); color: white; }
+
+.like-btn-modern { position: absolute; top: 10px; right: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: none; background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,0.12); transition: var(--transition); }
+.like-btn-modern:hover { transform: scale(1.2); }
+.like-btn-modern i { font-size: 15px; color: #B5B5C3; transition: var(--transition); }
+.like-btn-modern.liked i { color: #F64E60; animation: heartBeat 0.5s ease; }
+.like-ripple { position: absolute; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle,rgba(246,78,96,0.3),transparent); opacity: 0; transform: scale(0); }
+.like-btn-modern.liked .like-ripple { animation: rippleEffect 0.6s ease; }
+
+.quick-actions-overlay-modern { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top,rgba(0,0,0,0.78) 0%,transparent 100%); padding: 14px; transform: translateY(100%); transition: var(--transition); display: flex; justify-content: center; }
+.product-card-premium:hover .quick-actions-overlay-modern { transform: translateY(0); }
+.btn-quick-action { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; background: white; border: none; border-radius: 50px; font-weight: 700; font-size: 0.8rem; color: var(--dark-color); cursor: pointer; transition: var(--transition); }
+
+.product-info-modern { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+
+.category-badge-modern { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; color: var(--primary-color); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; padding: 4px 9px; background: rgba(102,126,234,0.1); border-radius: 50px; margin-bottom: 7px; width: fit-content; }
+
+.product-name-modern { font-size: 0.88rem; font-weight: 700; color: var(--dark-color); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 42px; margin: 0 0 7px; }
+
+.rating-wrapper-modern { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.stars-modern { display: flex; gap: 2px; }
+.stars-modern i { font-size: 0.78rem; color: #FFA800; }
+.stars-modern i.empty { color: #E4E6EF; }
+.rating-text-modern { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+.price-section-modern { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+.price-row-modern { display: flex; align-items: center; gap: 7px; }
+.old-price-modern { font-size: 0.78rem; color: #B5B5C3; text-decoration: line-through; font-weight: 600; }
+.discount-badge-inline { padding: 2px 7px; background: var(--danger-gradient); color: white; border-radius: 12px; font-size: 0.66rem; font-weight: 700; }
+.current-price-modern { font-size: 1.15rem; font-weight: 800; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.current-price-modern .currency { font-size: 0.78rem; }
+.savings-badge-modern { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; color: #1BC5BD; font-weight: 700; padding: 4px 9px; background: rgba(27,197,189,0.1); border-radius: 12px; width: fit-content; }
+
+.stock-badge-wrapper-modern { display: flex; margin-bottom: 8px; }
+.stock-badge-modern { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 50px; font-size: 0.72rem; font-weight: 700; }
+.stock-available { background: rgba(27,197,189,0.12); color: #1BC5BD; }
+.stock-low { background: rgba(255,168,0,0.12); color: #FFA800; }
+.stock-out { background: rgba(246,78,96,0.12); color: #F64E60; }
+
+.btn-add-cart-modern { width: 100%; padding: 10px; background: var(--primary-gradient); border: none; border-radius: var(--radius-sm); color: white; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: var(--transition); position: relative; overflow: hidden; margin-top: auto; }
+.btn-add-cart-modern:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(102,126,234,0.36); }
+.btn-add-cart-modern:disabled { background: #E4E6EF; color: #B5B5C3; cursor: not-allowed; }
+.btn-content { display: flex; align-items: center; justify-content: center; gap: 7px; position: relative; z-index: 2; }
+.btn-shine { position: absolute; top:0; left:-100%; width:100%; height:100%; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.26),transparent); transition: left 0.5s ease; }
+.btn-add-cart-modern:hover .btn-shine { left: 100%; }
+
+/* ====== EMPTY STATE ====== */
+.empty-state-modern { background: white; border-radius: var(--radius-lg); padding: 70px 40px; box-shadow: var(--shadow-md); text-align: center; }
+.empty-state-content-modern { max-width: 480px; margin: 0 auto; }
+.empty-icon-modern { position: relative; width: 120px; height: 120px; margin: 0 auto 24px; }
+.icon-circle-modern { width: 120px; height: 120px; background: var(--light-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: float 3s ease-in-out infinite; }
+.icon-circle-modern i { font-size: 54px; color: #B5B5C3; }
+.icon-decoration { position: absolute; top:-10px; right:-10px; width:44px; height:44px; background: var(--primary-gradient); border-radius: 50%; opacity: 0.2; animation: pulse 2s ease-in-out infinite; }
+.empty-title-modern { font-size: 1.7rem; font-weight: 800; color: var(--dark-color); margin-bottom: 12px; }
+.empty-text-modern { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
+
+/* ====== MODAL ====== */
+.modal-premium { position: fixed; top:0; left:0; width:100%; height:100%; z-index:9999; display:none; align-items:center; justify-content:center; }
+.modal-overlay-premium { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.78); backdrop-filter: blur(12px); }
+.modal-container-premium { position: relative; background: white; border-radius: var(--radius-lg); max-width: 1000px; width: 94%; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-xl); animation: modalSlideUp 0.42s cubic-bezier(0.4,0,0.2,1); z-index: 10000; }
+.modal-header-premium { padding: 26px 32px; border-bottom: 2px solid var(--light-bg); display: flex; justify-content: space-between; align-items: flex-start; position: sticky; top:0; background: white; z-index: 10; }
+.modal-title-premium { font-size: 1.6rem; font-weight: 800; color: var(--dark-color); margin: 0; }
+.category-badge-modal { display: inline-block; padding: 4px 12px; background: rgba(102,126,234,0.1); color: var(--primary-color); border-radius: 14px; font-size: 0.78rem; font-weight: 700; margin-top: 5px; }
+.modal-close-premium { width: 40px; height: 40px; background: var(--light-bg); border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); }
+.modal-close-premium:hover { background: #E4E6EF; transform: rotate(90deg); }
+.modal-body-premium { padding: 28px 32px; }
+.modal-image-container-premium { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); }
+.modal-image-premium { width: 100%; height: auto; display: block; }
+.modal-price-premium { font-size: 2rem; font-weight: 800; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0; }
+.modal-meta-section { padding: 18px 0; border-top: 2px solid var(--light-bg); border-bottom: 2px solid var(--light-bg); display: flex; flex-direction: column; gap: 12px; }
+.meta-row-modern { display: flex; align-items: center; justify-content: space-between; }
+.meta-label-modern { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--text-muted); font-weight: 600; }
+.meta-label-modern i { font-size: 15px; color: var(--primary-color); }
+.meta-value-modern { font-size: 0.95rem; font-weight: 700; color: var(--dark-color); }
+.modal-section-modern { padding: 18px 0; border-bottom: 2px solid var(--light-bg); }
+.modal-section-title { font-size: 1.05rem; font-weight: 700; color: var(--dark-color); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.modal-section-title i { color: var(--primary-color); }
+.modal-section-text { font-size: 0.92rem; color: var(--text-muted); line-height: 1.7; }
+.sizes-grid-modern { display: flex; flex-wrap: wrap; gap: 8px; }
+.size-btn { padding: 9px 18px; border: 2px solid var(--border-color); background: white; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--dark-color); transition: var(--transition); }
+.size-btn:hover { border-color: var(--primary-color); transform: translateY(-2px); }
+.size-btn.selected { background: var(--primary-gradient); border-color: transparent; color: white; }
+.modal-actions-modern { display: flex; gap: 12px; margin-top: 22px; }
+.btn-modal-cart-modern,.btn-modal-wishlist-modern { flex:1; display:flex; align-items:center; justify-content:center; gap:9px; padding:14px 18px; border-radius:var(--radius-md); font-weight:700; font-size:0.95rem; cursor:pointer; transition:var(--transition); border:none; }
+.btn-modal-cart-modern { background: var(--primary-gradient); color: white; box-shadow: 0 5px 16px rgba(102,126,234,0.26); }
+.btn-modal-cart-modern:hover { transform: translateY(-2px); }
+.btn-modal-wishlist-modern { background: var(--light-bg); color: var(--dark-color); }
+.btn-modal-wishlist-modern:hover { background: #E4E6EF; transform: translateY(-2px); }
+.modal-container-premium::-webkit-scrollbar { width: 7px; }
+.modal-container-premium::-webkit-scrollbar-track { background: var(--light-bg); }
+.modal-container-premium::-webkit-scrollbar-thumb { background: var(--primary-gradient); border-radius: 7px; }
+
+/* ====== ANIMATIONS ====== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalSlideUp{from{opacity:0;transform:translateY(55px) scale(0.93)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.26)}30%{transform:scale(1)}45%{transform:scale(1.16)}60%{transform:scale(1)}}
+@keyframes rippleEffect{0%{opacity:1;transform:scale(0)}100%{opacity:0;transform:scale(2.3)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.2}50%{transform:scale(1.07);opacity:.3}}
+
+/* ====== RESPONSIVE ====== */
+@media(max-width:1399px){.products-grid-modern{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1199px){.products-grid-modern{grid-template-columns:repeat(3,1fr)}.category-tabs-modern{grid-template-columns:repeat(3,1fr)}.header-gradient-text{font-size:1.9rem}}
+@media(max-width:991px){.products-grid-modern{grid-template-columns:repeat(2,1fr);gap:13px}.category-tabs-modern{grid-template-columns:repeat(3,1fr)}.modal-actions-modern{flex-direction:column}}
+@media(max-width:767px){.container-centered{padding:0 13px}.category-tabs-modern{grid-template-columns:repeat(2,1fr);gap:9px}.products-grid-modern{grid-template-columns:repeat(2,1fr);gap:11px}.product-image-wrapper-modern{height:170px}}
+@media(max-width:480px){.products-grid-modern{grid-template-columns:1fr}.header-gradient-text{font-size:1.55rem}}
+</style>
+
+<script>
+function getCookie(name){let c=null;if(document.cookie&&document.cookie!==''){const a=document.cookie.split(';');for(let i=0;i<a.length;i++){const b=a[i].trim();if(b.substring(0,name.length+1)===(name+'=')){c=decodeURIComponent(b.substring(name.length+1));break}}}return c}
+
+document.addEventListener('DOMContentLoaded',function(){
+    // Like
+    document.querySelectorAll('.like-btn-modern').forEach(btn=>{
+        btn.addEventListener('click',function(e){
+            e.preventDefault();e.stopPropagation();
+            const id=this.getAttribute('data-product-id'),lb=this;
+            fetch(`/toggle-like/${id}/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}})
+            .then(r=>r.json()).then(d=>{if(d.status==='liked')lb.classList.add('liked');else lb.classList.remove('liked');})
+            .catch(e=>console.error(e));
+        });
+    });
+
+    // Modal
+    const modal=document.getElementById('productModal');
+    const closeBtn=document.getElementById('closeModal');
+    const overlay=document.getElementById('modalOverlay');
+
+    document.querySelectorAll('.product-card-premium').forEach(card=>{
+        card.addEventListener('click',function(e){
+            if(e.target.closest('.like-btn-modern')||e.target.closest('.btn-add-cart-modern')||e.target.closest('.quick-view-btn-modern'))return;
+            openModal(this.getAttribute('data-product-id'));
+        });
+    });
+    document.querySelectorAll('.quick-view-btn-modern').forEach(btn=>{
+        btn.addEventListener('click',function(e){e.stopPropagation();openModal(this.closest('.product-card-premium').getAttribute('data-product-id'));});
+    });
+
+    function openModal(id){
+        fetch(`/product/${id}/`)
+        .then(r=>{if(!r.ok)throw new Error('Topilmadi');return r.json();})
+        .then(d=>{
+            document.getElementById('modalProductName').innerText=d.name;
+            document.getElementById('modalProductCategoryBadge').innerText=d.category;
+            document.getElementById('modalProductBrand').innerText=d.brand||"Noma'lum";
+            document.getElementById('modalProductImage').src=d.image;
+            document.getElementById('modalProductDesc').innerText=d.description||'';
+            document.getElementById('modalProductStock').innerText=d.stock+' dona';
+            const pe=document.getElementById('modalProductPrice'),se=document.getElementById('modalSavingsInfo');
+            if(d.discount_percent>0){
+                pe.innerHTML=`<div class="price-row-modern mb-1"><span class="old-price-modern" style="font-size:1.1rem">${parseInt(d.price).toLocaleString()} so'm</span></div><div>${parseInt(d.discounted_price).toLocaleString()} so'm</div>`;
+                se.innerHTML=`<div class="savings-badge-modern" style="margin-top:8px"><i class="flaticon2-check-mark"></i>${(parseInt(d.price)-parseInt(d.discounted_price)).toLocaleString()} so'm tejaysiz</div>`;
+            }else{pe.innerText=parseInt(d.price).toLocaleString()+" so'm";se.innerHTML='';}
+            document.getElementById('modalDetailedDesc').innerHTML=d.detailed_description?`<div class="modal-section-modern"><h5 class="modal-section-title"><i class="flaticon2-list-2"></i>Batafsil</h5><p class="modal-section-text">${d.detailed_description}</p></div>`:'';
+            document.getElementById('modalSpecifications').innerHTML=d.specifications?`<div class="modal-section-modern"><h5 class="modal-section-title"><i class="flaticon2-list-3"></i>Texnik xususiyatlar</h5><p class="modal-section-text">${d.specifications}</p></div>`:'';
+            const sc=document.getElementById('modalSizesContainer');sc.innerHTML='';
+            if(d.sizes&&d.sizes.length>0){d.sizes.forEach(s=>{const b=document.createElement('button');b.className='size-btn';b.innerText=s;b.onclick=function(){document.querySelectorAll('.size-btn').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');};sc.appendChild(b);});}
+            else{sc.innerHTML='<p class="text-muted">Razmerlar mavjud emas</p>';}
+            modal.style.display='flex';document.body.style.overflow='hidden';
+        }).catch(e=>{console.error(e);alert('Xatolik yuz berdi!');});
+    }
+
+    function closeModal(){modal.style.display='none';document.body.style.overflow='auto';}
+    closeBtn.addEventListener('click',closeModal);
+    overlay.addEventListener('click',closeModal);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.style.display==='flex')closeModal();});
+});
+</script>
+
+{% endblock %}

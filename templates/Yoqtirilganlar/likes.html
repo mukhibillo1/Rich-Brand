@@ -1,0 +1,795 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sevimli Mahsulotlar</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --pur:    #8B2FC9;
+    --pur2:   #9333EA;
+    --pur3:   #A855F7;
+    --grad:   linear-gradient(135deg, #7B2FBE 0%, #9333EA 55%, #B45FE8 100%);
+    --grad2:  linear-gradient(135deg, #6D28D9 0%, #8B2FC9 100%);
+    --yel:    #FACC15;
+    --yel2:   #EAB308;
+    --bg:     #F3F4F9;
+    --white:  #FFFFFF;
+    --border: rgba(0,0,0,.07);
+    --text:   #0F172A;
+    --muted:  #64748B;
+    --faint:  #94A3B8;
+    --r:      18px;
+    --rb:     12px;
+    --sh-sm:  0 2px 10px rgba(0,0,0,.06);
+    --sh-md:  0 8px 28px rgba(0,0,0,.10);
+    --sh-lg:  0 20px 56px rgba(0,0,0,.13);
+    --sh-p:   0 8px 32px rgba(139,47,201,.35);
+    --t:      all .24s cubic-bezier(.4,0,.2,1);
+    --font:   'Plus Jakarta Sans', sans-serif;
+}
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--font); background:var(--bg); min-height:100vh; }
+
+/* ── NAV ── */
+.nav {
+    background:#fff; border-bottom:1.5px solid var(--border);
+    padding:0 32px; height:60px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+}
+.nav-logo { font-weight:900; font-size:1.2rem; color:var(--pur); }
+.nav-links { display:flex; gap:28px; }
+.nav-links a { font-weight:700; font-size:.9rem; color:var(--text); text-decoration:none; padding-bottom:3px; }
+.nav-links a.active { border-bottom:2.5px solid var(--pur); color:var(--pur); }
+.nav-right { display:flex; align-items:center; gap:12px; }
+.nav-hello { font-weight:600; font-size:.9rem; color:var(--muted); }
+.nav-avatar { width:36px; height:36px; background:linear-gradient(135deg,#06B6D4,#0EA5E9); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:.88rem; }
+
+/* ── HERO ── */
+.lk-hero {
+    background:var(--grad); position:relative; overflow:hidden;
+    padding:36px 20px 48px; margin-bottom:38px;
+}
+.lk-blob { position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none; }
+.lk-blob--1 { width:380px;height:380px;background:#F472B6;opacity:.2;top:-130px;right:-50px; }
+.lk-blob--2 { width:240px;height:240px;background:#5B21B6;opacity:.26;bottom:-70px;left:-30px; }
+.lk-blob--3 { width:180px;height:180px;background:#C084FC;opacity:.2;top:20px;left:42%; }
+.lk-hero-inner { position:relative; z-index:2; max-width:900px; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:20px; }
+.lk-top-row { width:100%; display:flex; align-items:center; justify-content:space-between; }
+.lk-back-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.15); backdrop-filter:blur(10px);
+    border:1.5px solid rgba(255,255,255,.24); color:#fff;
+    padding:9px 18px; border-radius:50px; font-weight:700; font-size:.86rem;
+    text-decoration:none; transition:var(--t);
+}
+.lk-back-btn svg { width:13px; height:13px; }
+.lk-back-btn:hover { background:rgba(255,255,255,.26); transform:translateX(-3px); color:#fff; }
+.lk-count-pill {
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,.15); backdrop-filter:blur(10px);
+    border:1.5px solid rgba(255,255,255,.22); color:#fff;
+    padding:8px 16px; border-radius:50px; font-size:.84rem; font-weight:700;
+}
+.lk-center-block { display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; }
+.lk-heart-wrap { position:relative; width:80px; height:80px; display:flex; align-items:center; justify-content:center; }
+.lk-heart-ring { position:absolute; border-radius:50%; border:2px solid rgba(255,255,255,.22); animation:ringPulse 2.4s ease-in-out infinite; }
+.lk-heart-ring--1 { width:80px; height:80px; animation-delay:0s; }
+.lk-heart-ring--2 { width:60px; height:60px; animation-delay:.4s; }
+@keyframes ringPulse { 0%,100%{transform:scale(1);opacity:.6;} 50%{transform:scale(1.12);opacity:.2;} }
+.lk-heart-core {
+    width:54px; height:54px; background:rgba(255,255,255,.18);
+    border:1.5px solid rgba(255,255,255,.3); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(10px); animation:heartBeat 2.4s ease-in-out infinite;
+}
+.lk-heart-core svg { width:24px; height:24px; color:#FDE8F5; }
+@keyframes heartBeat { 0%,100%{transform:scale(1);} 14%{transform:scale(1.15);} 28%{transform:scale(1);} 42%{transform:scale(1.1);} 56%{transform:scale(1);} }
+.lk-title { font-size:2.1rem; font-weight:900; color:#fff; letter-spacing:-.5px; line-height:1.1; }
+.lk-subtitle { font-size:.95rem; color:rgba(255,255,255,.82); font-weight:500; }
+.lk-subtitle strong { color:#fff; font-weight:800; }
+.lk-search-wrap { width:100%; }
+.lk-search-pill {
+    display:flex; align-items:center; background:#fff; border-radius:50px;
+    padding:6px 6px 6px 20px; box-shadow:0 8px 32px rgba(0,0,0,.20);
+    gap:10px; transition:var(--t); border:2px solid transparent;
+}
+.lk-search-pill:focus-within { border-color:rgba(255,255,255,.45); box-shadow:0 8px 40px rgba(0,0,0,.24),0 0 0 4px rgba(255,255,255,.18); }
+.lk-s-icon { width:18px; height:18px; color:#94A3B8; flex-shrink:0; }
+.lk-s-input { flex:1; border:none; outline:none; font-family:var(--font); font-size:1rem; font-weight:500; color:var(--text); background:transparent; padding:10px 0; caret-color:var(--pur); }
+.lk-s-input::placeholder { color:#B0B8C8; }
+.lk-s-clear { width:32px; height:32px; background:#F1F5F9; border:none; border-radius:50%; cursor:pointer; display:none; align-items:center; justify-content:center; transition:var(--t); flex-shrink:0; }
+.lk-s-clear svg { width:12px; height:12px; color:#64748B; }
+.lk-s-clear:hover { background:#E2E8F0; }
+.lk-s-btn { width:50px; height:50px; background:var(--yel); border:none; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:var(--t); box-shadow:0 4px 16px rgba(250,204,21,.42); }
+.lk-s-btn svg { width:20px; height:20px; color:#1a1a1a; stroke-width:2.5; }
+.lk-s-btn:hover { background:var(--yel2); transform:scale(1.08); }
+.lk-s-stats { margin-top:10px; font-size:.84rem; font-weight:600; color:rgba(255,255,255,.82); text-align:center; min-height:18px; }
+
+/* ── EMPTY STATE ── */
+.lk-empty {
+    text-align:center; padding:80px 20px; display:flex;
+    flex-direction:column; align-items:center; gap:16px;
+}
+.lk-empty-icon { font-size:4rem; }
+.lk-empty h2 { font-size:1.5rem; font-weight:800; color:var(--text); }
+.lk-empty p { color:var(--muted); font-size:.95rem; }
+.lk-empty-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--grad); color:#fff; border:none;
+    padding:12px 28px; border-radius:50px; font-weight:700;
+    font-size:.9rem; text-decoration:none; transition:var(--t);
+    box-shadow:var(--sh-p); cursor:pointer;
+}
+.lk-empty-btn:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(139,47,201,.45); }
+
+/* ── GRID ── */
+.lk-grid-wrap { max-width:1640px; margin:0 auto; padding:0 24px 64px; }
+.lk-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; }
+@media(max-width:1400px){ .lk-grid{grid-template-columns:repeat(4,1fr);} }
+@media(max-width:1080px){ .lk-grid{grid-template-columns:repeat(3,1fr);} }
+@media(max-width:700px) { .lk-grid{grid-template-columns:repeat(2,1fr);} }
+@media(max-width:440px) { .lk-grid{grid-template-columns:1fr;} }
+
+.lk-col { width:100%; animation:lkUp .44s ease-out both; animation-delay:calc(var(--i)*50ms); }
+@keyframes lkUp { from{opacity:0;transform:translateY(18px);} to{opacity:1;transform:translateY(0);} }
+
+.lk-card {
+    background:var(--white); border-radius:var(--r); overflow:hidden;
+    cursor:pointer; transition:var(--t); box-shadow:var(--sh-sm);
+    border:1.5px solid var(--border); display:flex; flex-direction:column; height:100%;
+}
+.lk-card:hover { transform:translateY(-6px); box-shadow:var(--sh-lg); border-color:rgba(139,47,201,.15); }
+.lk-img-wrap { position:relative; overflow:hidden; height:210px; background:#F8FAFC; }
+.lk-img { width:100%;height:100%;object-fit:cover; transition:transform .5s cubic-bezier(.4,0,.2,1); }
+.lk-card:hover .lk-img { transform:scale(1.07); }
+.lk-badge {
+    position:absolute; top:11px; left:11px; z-index:3;
+    background:var(--grad2); color:#fff; padding:4px 11px; border-radius:50px;
+    font-weight:800; font-size:.75rem; box-shadow:0 3px 10px rgba(109,40,217,.32);
+}
+.lk-heart {
+    position:absolute; top:11px; right:11px; z-index:3;
+    width:38px; height:38px; background:var(--white); border:none; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; box-shadow:var(--sh-md); transition:var(--t);
+}
+.lk-heart svg { width:17px; height:17px; transition:var(--t); color:#EC4899; }
+.lk-heart:hover { transform:scale(1.14); }
+.lk-overlay {
+    position:absolute; bottom:0;left:0;right:0;
+    background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 100%);
+    padding:13px; display:flex; justify-content:center;
+    transform:translateY(100%); transition:transform .28s ease;
+}
+.lk-card:hover .lk-overlay { transform:translateY(0); }
+.lk-quick {
+    background:rgba(255,255,255,.95); border:none; padding:8px 17px; border-radius:50px;
+    font-weight:700; font-size:.82rem; color:#111;
+    cursor:pointer; display:flex; align-items:center; gap:6px;
+    transition:var(--t); font-family:var(--font);
+}
+.lk-quick svg { width:13px; height:13px; }
+.lk-quick:hover { background:var(--pur); color:#fff; }
+.lk-body { padding:13px 14px 14px; display:flex; flex-direction:column; flex:1; }
+.lk-brand { font-size:.67rem; font-weight:800; color:var(--pur); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:4px; display:block; }
+.lk-name { font-size:.87rem; font-weight:700; color:var(--text); text-decoration:none; margin-bottom:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.44; min-height:38px; transition:color .2s; }
+.lk-name:hover { color:var(--pur); }
+.lk-stars { display:flex; align-items:center; gap:2px; margin-bottom:7px; }
+.s { font-size:.86rem; color:#CBD5E1; line-height:1; }
+.s.on { color:#FBBF24; }
+.lk-rnum { font-size:.72rem; color:var(--faint); font-weight:600; margin-left:3px; }
+.lk-price-wrap { display:flex; flex-direction:column; gap:1px; margin-bottom:11px; flex:1; justify-content:flex-end; }
+.lk-old { font-size:.77rem; color:var(--faint); text-decoration:line-through; font-weight:500; }
+.lk-new { font-size:1.07rem; font-weight:900; color:var(--text); }
+.lk-cart-btn {
+    width:100%; background:var(--grad); color:#fff; border:none;
+    padding:10px; border-radius:var(--rb); font-weight:800; font-size:.82rem;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
+    transition:var(--t); font-family:var(--font); box-shadow:0 3px 13px rgba(139,47,201,.22);
+}
+.lk-cart-btn svg { width:13px; height:13px; }
+.lk-cart-btn:hover { transform:translateY(-2px); box-shadow:var(--sh-p); }
+
+/* no results */
+.lk-no-results { text-align:center; padding:60px 20px; display:none; }
+.lk-no-results h3 { font-size:1.28rem; font-weight:800; color:var(--text); margin-bottom:6px; }
+.lk-no-results p  { color:var(--muted); font-size:.92rem; }
+
+/* ── MODAL ── */
+.lk-modal { position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center; }
+.lk-modal.open { display:flex; }
+.lk-modal-backdrop { position:absolute;inset:0;background:rgba(10,10,20,.75);backdrop-filter:blur(8px); }
+.lk-modal-box {
+    position:relative;z-index:10000;background:var(--white);border-radius:22px;
+    width:94%;max-width:960px;max-height:90vh;overflow-y:auto;
+    box-shadow:0 28px 88px rgba(0,0,0,.3);
+    animation:mPop .28s cubic-bezier(.4,0,.2,1) both;
+}
+.lk-modal-box::-webkit-scrollbar{ width:4px; }
+.lk-modal-box::-webkit-scrollbar-thumb{ background:#CBD5E1;border-radius:8px; }
+@keyframes mPop{ from{opacity:0;transform:translateY(28px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);} }
+.lk-modal-header {
+    padding:22px 28px;border-bottom:1.5px solid #F1F5F9;
+    display:flex;align-items:flex-start;justify-content:space-between;
+    position:sticky;top:0;background:var(--white);border-radius:22px 22px 0 0;z-index:5;
+}
+.lk-modal-header h3 { font-size:1.3rem;font-weight:800;color:var(--text);margin-bottom:3px; }
+.lk-modal-cat { display:inline-block;background:rgba(139,47,201,.1);color:var(--pur);padding:3px 10px;border-radius:50px;font-size:.73rem;font-weight:700; }
+.lk-modal-x { width:36px;height:36px;background:#F1F5F9;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:var(--t); }
+.lk-modal-x svg { width:13px;height:13px; }
+.lk-modal-x:hover { background:#E2E8F0;transform:rotate(90deg); }
+.lk-modal-content { padding:24px 28px;display:grid;grid-template-columns:1fr 1fr;gap:28px; }
+@media(max-width:660px){ .lk-modal-content{grid-template-columns:1fr;padding:16px;} }
+.lk-modal-img-frame { border-radius:13px;overflow:hidden;background:#F8FAFC; }
+.lk-modal-img-frame img { width:100%;display:block; }
+.lk-modal-price-block { padding-bottom:13px;border-bottom:1.5px solid #F1F5F9;margin-bottom:11px; }
+.lk-modal-price { font-size:1.75rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.lk-modal-meta { padding:10px 0;border-bottom:1.5px solid #F1F5F9;margin-bottom:11px;display:flex;flex-direction:column;gap:7px; }
+.lk-mm-row { display:flex;justify-content:space-between;align-items:center; }
+.lk-mm-key { font-size:.83rem;color:var(--muted);font-weight:500; }
+.lk-mm-val { font-size:.87rem;font-weight:800;color:var(--text); }
+.lk-modal-stars { display:flex;align-items:center;gap:2px;margin-bottom:12px;padding-bottom:12px;border-bottom:1.5px solid #F1F5F9;font-size:.98rem; }
+.lk-modal-stars span:last-child { margin-left:6px;font-size:.8rem;color:var(--muted);font-weight:600; }
+.lk-modal-desc h5 { font-size:.88rem;font-weight:800;color:var(--text);margin-bottom:5px; }
+.lk-modal-desc p  { font-size:.83rem;color:var(--muted);line-height:1.68;margin-bottom:12px; }
+.lk-modal-sizes { margin-bottom:15px; }
+.lk-modal-sizes h5 { font-size:.88rem;font-weight:800;color:var(--text);margin-bottom:8px; }
+.lk-sizes-row { display:flex;flex-wrap:wrap;gap:7px; }
+.lk-sz { padding:7px 15px;border:1.5px solid #E2E8F0;background:var(--white);border-radius:9px;cursor:pointer;font-weight:700;font-size:.82rem;color:var(--text);transition:var(--t);font-family:var(--font); }
+.lk-sz:hover { border-color:var(--pur);background:rgba(139,47,201,.05); }
+.lk-sz.on { background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 3px 11px rgba(139,47,201,.28); }
+.lk-modal-btns { display:flex;flex-direction:column;gap:9px; }
+.lk-modal-cart {
+    width:100%;background:var(--grad);color:#fff;border:none;
+    padding:12px;border-radius:var(--rb);font-weight:800;font-size:.9rem;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:var(--t);box-shadow:0 3px 15px rgba(139,47,201,.24);font-family:var(--font);
+}
+.lk-modal-cart svg { width:14px;height:14px; }
+.lk-modal-cart:hover { transform:translateY(-2px);box-shadow:var(--sh-p); }
+.lk-modal-remove {
+    width:100%;background:rgba(236,72,153,.08);color:#EC4899;
+    border:1.5px solid rgba(236,72,153,.2);padding:11px;border-radius:var(--rb);
+    font-weight:800;font-size:.9rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:var(--t);font-family:var(--font);
+}
+.lk-modal-remove svg { width:13px;height:13px; }
+.lk-modal-remove:hover { background:linear-gradient(135deg,#EC4899,#F472B6);color:#fff;border-color:transparent;transform:translateY(-2px);box-shadow:0 7px 20px rgba(236,72,153,.3); }
+
+@keyframes tIn{from{transform:translateX(280px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tOut{from{opacity:1}to{transform:translateX(280px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+    <div class="nav-logo">ShopMax</div>
+    <div class="nav-links">
+        <a href="{% url 'common:product_list' %}">Mahsulotlar</a>
+        <a href="{% url 'common:likes' %}" class="active">Sevimlilar</a>
+    </div>
+    <div class="nav-right">
+        <span class="nav-hello">Salom, Foydalanuvchi</span>
+        <div class="nav-avatar">S</div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="lk-hero">
+    <div class="lk-blob lk-blob--1"></div>
+    <div class="lk-blob lk-blob--2"></div>
+    <div class="lk-blob lk-blob--3"></div>
+    <div class="lk-hero-inner">
+        <div class="lk-top-row">
+            <a href="{% url 'common:home' %}" class="lk-back-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Asosiy sahifa
+            </a>
+            <div class="lk-count-pill" id="countPill">
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px;color:#FACC15">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span id="countText">{{ liked_products|length }} ta sevimli</span>
+            </div>
+        </div>
+        <div class="lk-center-block">
+            <div class="lk-heart-wrap">
+                <div class="lk-heart-ring lk-heart-ring--1"></div>
+                <div class="lk-heart-ring lk-heart-ring--2"></div>
+                <div class="lk-heart-core">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+            <h1 class="lk-title">Sevimli Mahsulotlar</h1>
+            <p class="lk-subtitle">Siz <strong id="subtitleCount">{{ liked_products|length }} ta</strong> mahsulotni yoqtirdingiz</p>
+        </div>
+        <div class="lk-search-wrap">
+            <div class="lk-search-pill">
+                <svg class="lk-s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input id="lkSearch" type="text" class="lk-s-input" placeholder="Mahsulot, kategoriya yoki brend izlang...">
+                <button class="lk-s-clear" id="lkClear">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+                <button class="lk-s-btn" id="lkSearchBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="lk-s-stats" id="lkStats"></div>
+        </div>
+    </div>
+</div>
+
+<!-- GRID -->
+<div class="lk-grid-wrap">
+
+    {% if liked_products %}
+    <div class="lk-grid" id="lkGrid">
+        {% for product in liked_products %}
+        <div class="lk-col" style="--i:{{ forloop.counter0 }}"
+             data-name="{{ product.name|lower }}"
+             data-brand="{{ product.brand|lower|default:'' }}">
+            <div class="lk-card" data-product-id="{{ product.id }}">
+                <div class="lk-img-wrap">
+                    {% if product.discount_percent > 0 %}
+                    <span class="lk-badge">-{{ product.discount_percent }}%</span>
+                    {% endif %}
+
+                    <button class="lk-heart" data-product-id="{{ product.id }}" title="Sevimlilardan olib tashlash">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </button>
+
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="lk-img">
+                    {% else %}
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#F1F5F9;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                    {% endif %}
+
+                    <div class="lk-overlay">
+                        <button class="lk-quick" data-product-id="{{ product.id }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            Tezkor ko'rish
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lk-body">
+                    {% if product.brand %}
+                    <span class="lk-brand">{{ product.brand|upper }}</span>
+                    {% endif %}
+                    <a href="#" class="lk-name">{{ product.name }}</a>
+                    <div class="lk-stars">
+                        <span class="s on">★</span><span class="s on">★</span>
+                        <span class="s on">★</span><span class="s on">★</span>
+                        <span class="s">★</span>
+                        <span class="lk-rnum">(4.0)</span>
+                    </div>
+                    <div class="lk-price-wrap">
+                        {% if product.discount_percent > 0 %}
+                        <span class="lk-old">{{ product.price|floatformat:0|intcomma }} so'm</span>
+                        <span class="lk-new">{{ product.discounted_price|floatformat:0|intcomma }} so'm</span>
+                        {% else %}
+                        <span class="lk-new">{{ product.price|floatformat:0|intcomma }} so'm</span>
+                        {% endif %}
+                    </div>
+                    <button class="lk-cart-btn" data-product-id="{{ product.id }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/>
+                        </svg>
+                        Savatga qo'shish
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="lk-no-results" id="noResults">
+        <div style="font-size:3rem;margin-bottom:13px;">🔍</div>
+        <h3>Natija topilmadi</h3>
+        <p>Boshqa kalit so'z bilan qidiring</p>
+    </div>
+
+    {% else %}
+    <!-- Bo'sh holat -->
+    <div class="lk-empty">
+        <div class="lk-empty-icon">💜</div>
+        <h2>Sevimlilar ro'yxati bo'sh</h2>
+        <p>Hali hech qanday mahsulot yoqtirilmagan. Mahsulotlarga o'ting va yurakchani bosing!</p>
+        <a href="{% url 'common:product_list' %}" class="lk-empty-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;">
+                <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+            </svg>
+            Mahsulotlarga o'tish
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- MODAL -->
+<div id="productModal" class="lk-modal">
+    <div class="lk-modal-backdrop" id="modalOverlay"></div>
+    <div class="lk-modal-box">
+        <div class="lk-modal-header">
+            <div>
+                <h3 id="modalProductName">Mahsulot nomi</h3>
+                <span id="modalProductCategoryBadge" class="lk-modal-cat">Kategoriya</span>
+            </div>
+            <button class="lk-modal-x" id="closeModal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="lk-modal-content">
+            <div>
+                <div class="lk-modal-img-frame">
+                    <img id="modalProductImage" src="" alt="">
+                </div>
+            </div>
+            <div class="lk-modal-info-col">
+                <div class="lk-modal-price-block">
+                    <div id="modalProductPrice" class="lk-modal-price"></div>
+                    <div id="modalSavingsInfo"></div>
+                </div>
+                <div class="lk-modal-meta">
+                    <div class="lk-mm-row">
+                        <span class="lk-mm-key">Brend</span>
+                        <span id="modalProductBrand" class="lk-mm-val"></span>
+                    </div>
+                    <div class="lk-mm-row">
+                        <span class="lk-mm-key">Kategoriya</span>
+                        <span id="modalProductCategory" class="lk-mm-val"></span>
+                    </div>
+                    <div class="lk-mm-row">
+                        <span class="lk-mm-key">Omborda</span>
+                        <span id="modalProductStock" class="lk-mm-val"></span>
+                    </div>
+                </div>
+                <div class="lk-modal-stars">
+                    <span class="s on">★</span><span class="s on">★</span>
+                    <span class="s on">★</span><span class="s on">★</span><span class="s">★</span>
+                    <span>4.0 (128 baho)</span>
+                </div>
+                <div class="lk-modal-desc">
+                    <h5>Tavsif</h5>
+                    <p id="modalProductDesc"></p>
+                </div>
+                <div id="modalDetailedDesc"></div>
+                <div id="modalSpecifications"></div>
+                <div class="lk-modal-sizes">
+                    <h5>Razmer tanlang</h5>
+                    <div class="lk-sizes-row" id="modalSizesContainer"></div>
+                </div>
+                <div class="lk-modal-btns">
+                    <button class="lk-modal-cart" id="modalCartBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/>
+                        </svg>
+                        Savatga qo'shish
+                    </button>
+                    <button class="lk-modal-remove" id="modalRemoveFromLikes">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                        </svg>
+                        Sevimlilardan olib tashlash
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ── CSRF TOKEN ── */
+function getCookie(n){
+    let v=null;
+    if(document.cookie) document.cookie.split(';').forEach(c=>{
+        c=c.trim();
+        if(c.startsWith(n+'=')) v=decodeURIComponent(c.slice(n.length+1));
+    });
+    return v;
+}
+const CSRF = getCookie('csrftoken');
+
+/* ── URL CONFIG (Django URL'larini JS ga o'tkazish) ── */
+const URLS = {
+    toggleLike:  (id) => `/toggle-like/${id}/`,
+    addToCart:   (id) => `/add-to-cart/${id}/`,
+    productDetail:(id)=> `/product/${id}/`,
+};
+
+/* ── SEARCH ── */
+const inp = document.getElementById('lkSearch');
+const clr = document.getElementById('lkClear');
+const sts = document.getElementById('lkStats');
+const noR = document.getElementById('noResults');
+
+function doSearch(q){
+    q=(q||'').trim().toLowerCase();
+    clr.style.display = q ? 'flex' : 'none';
+    let vis = 0;
+    document.querySelectorAll('.lk-col').forEach(col=>{
+        const name  = (col.dataset.name  || '').toLowerCase();
+        const brand = (col.dataset.brand || '').toLowerCase();
+        const ok    = !q || name.includes(q) || brand.includes(q);
+        col.style.display = ok ? '' : 'none';
+        if(ok) vis++;
+    });
+    sts.textContent = q ? `${vis} ta natija topildi` : '';
+    if(noR) noR.style.display = (q && vis === 0) ? 'block' : 'none';
+}
+
+if(inp){
+    inp.addEventListener('input', function(){ doSearch(this.value); });
+    clr.addEventListener('click', ()=>{ inp.value=''; doSearch(''); inp.focus(); });
+    document.getElementById('lkSearchBtn').addEventListener('click', ()=> doSearch(inp.value));
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(inp.value); });
+}
+
+/* ── COUNTER ── */
+function updateCounter(){
+    const count = document.querySelectorAll('.lk-col').length;
+    const countText  = document.getElementById('countText');
+    const subtitleEl = document.getElementById('subtitleCount');
+    if(countText)  countText.textContent  = `${count} ta sevimli`;
+    if(subtitleEl) subtitleEl.textContent = `${count} ta`;
+}
+
+/* ── TOAST ── */
+const tG = {
+    success: 'linear-gradient(135deg,#7B2FBE,#9333EA)',
+    info:    'linear-gradient(135deg,#3B82F6,#06B6D4)',
+    danger:  'linear-gradient(135deg,#EC4899,#F472B6)',
+    warning: 'linear-gradient(135deg,#F59E0B,#FBBF24)'
+};
+const tI = { success:'✓', info:'ℹ', danger:'⚠', warning:'⚠' };
+
+function toast(msg, type='success'){
+    const n = document.createElement('div');
+    n.style.cssText = `position:fixed;top:20px;right:20px;z-index:99999;min-width:280px;background:${tG[type]};color:#fff;padding:13px 15px;border-radius:13px;box-shadow:0 10px 34px rgba(0,0,0,.22);display:flex;align-items:center;gap:10px;font-weight:700;font-size:.85rem;font-family:'Plus Jakarta Sans',sans-serif;animation:tIn .3s cubic-bezier(.4,0,.2,1);`;
+    n.innerHTML = `<div style="width:28px;height:28px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${tI[type]}</div><div style="flex:1">${msg}</div><button onclick="this.parentElement.remove()" style="background:rgba(255,255,255,.16);border:none;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">×</button>`;
+    document.body.appendChild(n);
+    setTimeout(()=>{ n.style.animation='tOut .3s ease'; setTimeout(()=>n.remove(),300); }, 3300);
+}
+
+/* ── REMOVE FROM LIKES ── */
+function removeFromLikes(id, fromModal=false){
+    const col = document.querySelector(`.lk-card[data-product-id="${id}"]`)?.closest('.lk-col');
+
+    if(fromModal){
+        closeModal();
+    }
+
+    fetch(URLS.toggleLike(id), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': CSRF
+        }
+    })
+    .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data=>{
+        if(data.status === 'unliked' && col){
+            col.style.transition = 'all .38s ease';
+            col.style.opacity = '0';
+            col.style.transform = 'scale(.82)';
+            setTimeout(()=>{
+                col.remove();
+                updateCounter();
+                const rem = document.querySelectorAll('.lk-card').length;
+                if(rem === 0){
+                    toast("Barcha mahsulotlar olib tashlandi!", 'info');
+                    setTimeout(()=> location.reload(), 900);
+                } else {
+                    toast(`Sevimlilardan olib tashlandi! (${rem} ta qoldi)`, 'success');
+                }
+            }, 380);
+        } else if(data.status === 'error'){
+            toast(data.message || 'Xatolik', 'danger');
+        }
+    })
+    .catch(e=> toast('Xatolik: ' + e.message, 'danger'));
+}
+
+/* ── SAVATGA QO'SHISH (karta) ── */
+function addToCartHandler(btn, productId, size=null){
+    const orig = btn.innerHTML;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;animation:spin .6s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Qo'shilmoqda...`;
+    btn.style.opacity = '.8';
+
+    fetch(URLS.addToCart(productId), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': CSRF
+        },
+        body: JSON.stringify({ product_id: productId, quantity: 1, size: size })
+    })
+    .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data=>{
+        if(data.status === 'error') throw new Error(data.message);
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg> Qo'shildi!`;
+        toast("Mahsulot savatga qo'shildi! 🎉", 'success');
+        setTimeout(()=>{ btn.innerHTML=orig; btn.style.opacity=''; }, 2000);
+    })
+    .catch(e=>{
+        btn.innerHTML = orig;
+        btn.style.opacity = '';
+        toast("Savatga qo'shishda xatolik: " + e.message, 'danger');
+    });
+}
+
+/* ── CARD TUGMALAR ── */
+document.querySelectorAll('.lk-cart-btn').forEach(btn=>{
+    btn.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        addToCartHandler(this, this.closest('.lk-card').dataset.productId);
+    });
+});
+
+document.querySelectorAll('.lk-heart').forEach(btn=>{
+    btn.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        this.style.transform = 'scale(0)';
+        removeFromLikes(this.dataset.productId, false);
+    });
+});
+
+/* ── MODAL ── */
+const modal    = document.getElementById('productModal');
+const closeBtn = document.getElementById('closeModal');
+const overlay  = document.getElementById('modalOverlay');
+let curId = null;
+
+function closeModal(){
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+    curId = null;
+}
+
+function openModal(id){
+    curId = id;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    /* Skeleton / loading holati */
+    document.getElementById('modalProductName').innerText = 'Yuklanmoqda...';
+    document.getElementById('modalProductCategoryBadge').innerText = '...';
+    document.getElementById('modalProductImage').src = '';
+    document.getElementById('modalProductDesc').innerText = '';
+    document.getElementById('modalSizesContainer').innerHTML = '<p style="color:#94A3B8;font-size:.82rem">Yuklanmoqda...</p>';
+
+    fetch(URLS.productDetail(id))
+        .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+        .then(d=>{
+            document.getElementById('modalProductName').innerText  = d.name;
+            document.getElementById('modalProductCategoryBadge').innerText = d.category || '';
+            document.getElementById('modalProductBrand').innerText    = d.brand || "Noma'lum";
+            document.getElementById('modalProductCategory').innerText = d.category || "—";
+            document.getElementById('modalProductImage').src          = d.image;
+            document.getElementById('modalProductDesc').innerText     = d.description || 'Tavsif mavjud emas';
+            document.getElementById('modalProductStock').innerText    = (d.stock || 0) + ' dona';
+
+            /* Narx bloki */
+            const pEl = document.getElementById('modalProductPrice');
+            const sEl = document.getElementById('modalSavingsInfo');
+            if(d.discount_percent > 0){
+                pEl.innerHTML = `
+                    <div style="font-size:.86rem;text-decoration:line-through;color:#94A3B8;font-weight:600;margin-bottom:2px;">
+                        ${parseInt(d.price).toLocaleString()} so'm
+                    </div>
+                    <div>${parseInt(d.discounted_price).toLocaleString()} so'm</div>`;
+                sEl.innerHTML = `<div style="font-size:.8rem;color:#10B981;font-weight:700;margin-top:4px;">
+                    ✓ ${(parseInt(d.price)-parseInt(d.discounted_price)).toLocaleString()} so'm tejaysiz
+                </div>`;
+            } else {
+                pEl.innerText = parseInt(d.price).toLocaleString() + " so'm";
+                sEl.innerHTML = '';
+            }
+
+            /* Batafsil tavsif */
+            document.getElementById('modalDetailedDesc').innerHTML = d.detailed_description
+                ? `<div class="lk-modal-desc"><h5>Batafsil ma'lumot</h5><p>${d.detailed_description}</p></div>` : '';
+
+            /* Texnik xususiyatlar */
+            document.getElementById('modalSpecifications').innerHTML = d.specifications
+                ? `<div class="lk-modal-desc"><h5>Texnik xususiyatlar</h5><p>${d.specifications}</p></div>` : '';
+
+            /* Razmerlar */
+            const sc = document.getElementById('modalSizesContainer');
+            sc.innerHTML = '';
+            if(d.sizes && d.sizes.length){
+                d.sizes.forEach(sz=>{
+                    const b = document.createElement('button');
+                    b.className = 'lk-sz';
+                    b.innerText = sz;
+                    b.onclick = ()=>{
+                        document.querySelectorAll('.lk-sz').forEach(x=> x.classList.remove('on'));
+                        b.classList.add('on');
+                    };
+                    sc.appendChild(b);
+                });
+            } else {
+                sc.innerHTML = '<p style="color:#94A3B8;font-size:.82rem">Razmerlar mavjud emas</p>';
+            }
+        })
+        .catch(()=> toast("Ma'lumotlarni yuklashda xatolik!", 'danger'));
+}
+
+/* Karta klik → modal */
+document.querySelectorAll('.lk-card').forEach(card=>{
+    card.addEventListener('click', function(e){
+        if(e.target.closest('.lk-heart') || e.target.closest('.lk-cart-btn')) return;
+        openModal(this.dataset.productId);
+    });
+});
+
+/* Tezkor ko'rish tugmasi → modal */
+document.querySelectorAll('.lk-quick').forEach(btn=>{
+    btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        openModal(this.dataset.productId);
+    });
+});
+
+/* Modal — savatga qo'shish */
+document.getElementById('modalCartBtn').addEventListener('click', function(){
+    if(!curId) return;
+    const size = document.querySelector('.lk-sz.on')?.innerText || null;
+    addToCartHandler(this, curId, size);
+});
+
+/* Modal — sevimlilardan olib tashlash */
+document.getElementById('modalRemoveFromLikes').addEventListener('click', ()=>{
+    if(curId) removeFromLikes(curId, true);
+});
+
+/* Modal yopish */
+closeBtn.addEventListener('click', closeModal);
+overlay.addEventListener('click', closeModal);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ── KEYFRAMES ── */
+const ks = document.createElement('style');
+ks.textContent = `
+@keyframes tIn{from{transform:translateX(280px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tOut{from{opacity:1}to{transform:translateX(280px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}`;
+document.head.appendChild(ks);
+</script>
+
+</body>
+</html>
+{% endblock %}
